@@ -1,0 +1,36 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="800" fill="#08090B"/>
+  <path d="M0 0H1200V800H0V0Z" fill="url(#wall)"/>
+  <rect x="126" y="92" width="948" height="594" fill="#13161B" stroke="#2B3038" stroke-width="6"/>
+  <path d="M126 218H1074" stroke="#252A31" stroke-width="4"/>
+  <path d="M126 564H1074" stroke="#252A31" stroke-width="4"/>
+  <rect x="210" y="256" width="330" height="224" fill="#0C0E12" stroke="#343A44" stroke-width="5"/>
+  <rect x="660" y="180" width="286" height="300" fill="#171A20" stroke="#343A44" stroke-width="5"/>
+  <path d="M676 208H930M676 252H930M676 296H930" stroke="#2B3038" stroke-width="6"/>
+  <rect x="246" y="292" width="248" height="152" fill="#1B1F26" stroke="#4B5563" stroke-width="4"/>
+  <path d="M270 336C326 310 394 310 470 356" stroke="#9F1D2C" stroke-width="12" stroke-linecap="round"/>
+  <path d="M270 394C340 358 402 362 470 406" stroke="#D99A35" stroke-width="8" stroke-linecap="round"/>
+  <path d="M164 608C260 560 396 552 538 604C680 656 820 642 1028 594" stroke="#20252C" stroke-width="22" stroke-linecap="round"/>
+  <rect x="388" y="534" width="424" height="104" rx="4" fill="#0E1014" stroke="#343A44" stroke-width="5"/>
+  <rect x="428" y="498" width="108" height="54" fill="#D6C3A0" stroke="#7E715D" stroke-width="4" transform="rotate(-7 428 498)"/>
+  <rect x="570" y="504" width="150" height="48" fill="#1C2128" stroke="#4B5563" stroke-width="4"/>
+  <circle cx="768" cy="528" r="18" fill="#2B3038" stroke="#D99A35" stroke-width="4"/>
+  <path d="M812 536C848 536 872 528 912 500" stroke="#C8CED8" stroke-width="4" stroke-dasharray="10 10"/>
+  <path d="M912 500C950 476 958 438 948 408" stroke="#C8CED8" stroke-width="4" stroke-dasharray="10 10"/>
+  <path d="M948 408L922 420L944 384L970 416L948 408Z" fill="#D99A35"/>
+  <rect x="884" y="606" width="118" height="18" fill="#D99A35" transform="rotate(-18 884 606)"/>
+  <rect x="884" y="606" width="118" height="18" fill="url(#tape)" transform="rotate(-18 884 606)"/>
+  <path d="M104 120L112 128M1088 660L1096 668M582 96L590 104M1030 210L1038 218" stroke="#D6C3A0" stroke-width="4" stroke-linecap="round"/>
+  <text x="164" y="164" fill="#D99A35" font-family="monospace" font-size="34" font-weight="700">CASE-001 / LOCKED ROOM</text>
+  <text x="164" y="704" fill="#6B7280" font-family="monospace" font-size="24">RAIN TRACE / THREAD / MAGNET CLIP</text>
+  <defs>
+    <linearGradient id="wall" x1="600" y1="0" x2="600" y2="800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#111318"/>
+      <stop offset="1" stop-color="#090A0D"/>
+    </linearGradient>
+    <pattern id="tape" patternUnits="userSpaceOnUse" width="28" height="28" patternTransform="rotate(45)">
+      <rect width="14" height="28" fill="#D99A35"/>
+      <rect x="14" width="14" height="28" fill="#15110A"/>
+    </pattern>
+  </defs>
+</svg>

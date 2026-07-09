@@ -1,0 +1,181 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --font-sans: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  --mystery-bg: #0b0b0c;
+  --mystery-panel: #171719;
+  --mystery-line: #2e2e33;
+  --mystery-red: #a31d1d;
+  --mystery-paper: #d7cbb4;
+  --mystery-text: #f2f0ea;
+  --mystery-muted: #b9b5ac;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--mystery-bg);
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  background:
+    linear-gradient(rgba(11, 11, 12, 0.82), rgba(11, 11, 12, 0.96)),
+    url("/design/site-bg-texture.png"),
+    radial-gradient(circle at 16% 0%, rgba(163, 29, 29, 0.25), transparent 26rem),
+    radial-gradient(circle at 84% 8%, rgba(215, 203, 180, 0.08), transparent 28rem),
+    linear-gradient(180deg, #0b0b0c 0%, #111113 46%, #070708 100%);
+  background-attachment: fixed;
+  background-size: auto, 580px 580px, auto, auto, auto;
+  color: var(--mystery-text);
+  font-family: var(--font-sans);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  background: rgba(163, 29, 29, 0.55);
+  color: #fff;
+}
+
+.mystery-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.mystery-shell::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  opacity: 0.16;
+  background-image:
+    radial-gradient(circle at center, transparent 38%, rgba(0, 0, 0, 0.82) 100%),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+}
+
+.mystery-shell::after {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  opacity: 0.09;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.06) 0,
+      rgba(255, 255, 255, 0.06) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  mix-blend-mode: overlay;
+}
+
+.evidence-tape {
+  background: repeating-linear-gradient(
+    135deg,
+    #a31d1d 0,
+    #a31d1d 10px,
+    #211414 10px,
+    #211414 20px
+  );
+}
+
+.panel-texture {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 34%),
+    url("/design/section-bg-board.png"),
+    linear-gradient(135deg, rgba(23, 23, 25, 0.98), rgba(12, 12, 13, 0.98));
+  background-size: auto, cover, auto;
+}
+
+.case-card-frame {
+  background:
+    linear-gradient(rgba(24, 24, 27, 0.9), rgba(9, 9, 10, 0.96)),
+    url("/design/case-card-frame.png"),
+    linear-gradient(145deg, #18181b, #0b0b0c);
+  background-size: auto, cover, auto;
+}
+
+.home-hero-board {
+  background:
+    linear-gradient(90deg, rgba(11, 11, 12, 0.94), rgba(11, 11, 12, 0.72) 48%, rgba(11, 11, 12, 0.92)),
+    url("/design/home-hero-caseboard.png"),
+    radial-gradient(circle at 20% 30%, rgba(163, 29, 29, 0.28), transparent 28rem),
+    linear-gradient(135deg, #171719, #070708);
+  background-position: center;
+  background-size: cover;
+}
+
+.answer-panel-bg {
+  background:
+    linear-gradient(rgba(15, 15, 16, 0.92), rgba(9, 9, 10, 0.97)),
+    url("/design/answer-panel-bg.png"),
+    linear-gradient(135deg, #171719, #0b0b0c);
+  background-size: cover;
+}
+
+.ranking-hero-board {
+  background:
+    linear-gradient(90deg, rgba(11, 11, 12, 0.95), rgba(11, 11, 12, 0.65)),
+    url("/design/ranking-header-board.png"),
+    linear-gradient(135deg, #171719, #0b0b0c);
+  background-position: center;
+  background-size: cover;
+}
+
+.empty-file-bg {
+  background:
+    linear-gradient(rgba(11, 11, 12, 0.82), rgba(11, 11, 12, 0.92)),
+    url("/design/empty-state-file.png"),
+    linear-gradient(135deg, #171719, #0b0b0c);
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+.mystery-input {
+  min-height: 44px;
+  border: 1px solid var(--mystery-line);
+  background: rgba(11, 11, 12, 0.74);
+  color: var(--mystery-text);
+  outline: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.mystery-input:focus {
+  border-color: var(--mystery-red);
+  box-shadow: 0 0 0 3px rgba(163, 29, 29, 0.24);
+}
+
+.mystery-focus:focus-visible {
+  outline: 2px solid var(--mystery-red);
+  outline-offset: 3px;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
