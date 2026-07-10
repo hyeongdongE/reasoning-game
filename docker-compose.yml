@@ -54,5 +54,16 @@ services:
       HOSTNAME: 0.0.0.0
       PORT: 3000
 
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: mystery-cloudflared
+    restart: unless-stopped
+    profiles:
+      - tunnel
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARED_TOKEN:?CLOUDFLARED_TOKEN is required}
+    depends_on:
+      - frontend
+      - backend
+
 volumes:
   mysql_data:
