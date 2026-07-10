@@ -1,0 +1,114 @@
+<svg width="1792" height="1024" viewBox="0 0 1792 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1792" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#101113"/>
+      <stop offset="0.52" stop-color="#171719"/>
+      <stop offset="1" stop-color="#08090B"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#222327" stop-opacity="0.94"/>
+      <stop offset="1" stop-color="#111214" stop-opacity="0.96"/>
+    </linearGradient>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#000000" flood-opacity="0.38"/>
+    </filter>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" stroke="#D7CBB4" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <style>
+      .sans { font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", Arial, sans-serif; }
+      .kicker { fill: #B89155; font-size: 23px; font-weight: 900; letter-spacing: 6px; }
+      .title { fill: #F2F0EA; font-size: 70px; font-weight: 900; letter-spacing: -1px; }
+      .body { fill: #C9C3B8; font-size: 29px; font-weight: 650; }
+      .muted { fill: #A9A399; font-size: 24px; font-weight: 600; }
+      .small { fill: #B9B5AC; font-size: 22px; font-weight: 650; }
+      .label { fill: #F2F0EA; font-size: 26px; font-weight: 850; }
+      .mono { font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1792" height="1024" fill="url(#bg)"/>
+  <rect width="1792" height="1024" fill="url(#grid)"/>
+  <circle cx="1510" cy="126" r="360" fill="#6E1313" opacity="0.12"/>
+  <circle cx="228" cy="920" r="420" fill="#B89155" opacity="0.055"/>
+
+  <g class="sans">
+    <text x="92" y="96" class="kicker">CASE 001 / INVESTIGATION OVERVIEW</text>
+    <text x="92" y="180" class="title">21시 16분의 아메리카노</text>
+    <text x="96" y="230" class="body">사건 개요와 질문 단서를 한 장으로 정리한 수사 기록 보드</text>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <rect x="92" y="294" width="704" height="552" rx="18" fill="url(#panel)" stroke="#D7CBB4" stroke-opacity="0.13"/>
+    <rect x="124" y="326" width="640" height="488" rx="12" fill="#0B0C0E" stroke="#D7CBB4" stroke-opacity="0.12"/>
+    <text x="148" y="370" class="sans kicker" font-size="18">STUDY CAFE SCENE</text>
+
+    <rect x="156" y="410" width="356" height="272" rx="10" fill="#17191C" stroke="#D7CBB4" stroke-opacity="0.16"/>
+    <text x="180" y="452" class="sans label">스터디카페 C구역</text>
+    <line x1="190" y1="498" x2="478" y2="498" stroke="#D7CBB4" stroke-opacity="0.18" stroke-width="2"/>
+    <line x1="190" y1="552" x2="478" y2="552" stroke="#D7CBB4" stroke-opacity="0.18" stroke-width="2"/>
+    <line x1="190" y1="606" x2="478" y2="606" stroke="#D7CBB4" stroke-opacity="0.18" stroke-width="2"/>
+    <line x1="250" y1="484" x2="250" y2="642" stroke="#D7CBB4" stroke-opacity="0.12" stroke-width="2"/>
+    <line x1="330" y1="484" x2="330" y2="642" stroke="#D7CBB4" stroke-opacity="0.12" stroke-width="2"/>
+    <line x1="410" y1="484" x2="410" y2="642" stroke="#D7CBB4" stroke-opacity="0.12" stroke-width="2"/>
+    <rect x="350" y="568" width="82" height="54" rx="8" fill="#6E1313" stroke="#D7CBB4" stroke-opacity="0.32" stroke-width="2"/>
+    <text x="371" y="602" class="mono" fill="#F2F0EA" font-size="24" font-weight="800">C-17</text>
+    <circle cx="390" cy="595" r="68" stroke="#A31D1D" stroke-width="4" stroke-opacity="0.75"/>
+
+    <rect x="548" y="410" width="184" height="100" rx="10" fill="#111214" stroke="#B89155" stroke-opacity="0.34"/>
+    <text x="582" y="472" class="mono" fill="#F2F0EA" font-size="48" font-weight="900">21:16</text>
+    <text x="574" y="496" class="sans muted" font-size="18">음료 제공 시각</text>
+
+    <rect x="548" y="536" width="184" height="146" rx="10" fill="#17191C" stroke="#D7CBB4" stroke-opacity="0.16"/>
+    <path d="M596 600C596 586 608 574 622 574H658C672 574 684 586 684 600V648C684 662 672 674 658 674H622C608 674 596 662 596 648V600Z" fill="#D7CBB4" opacity="0.85"/>
+    <path d="M684 610H702C714 610 724 620 724 632C724 644 714 654 702 654H684" stroke="#D7CBB4" stroke-width="10" stroke-linecap="round"/>
+    <rect x="608" y="566" width="64" height="16" rx="8" fill="#B89155"/>
+    <text x="574" y="710" class="sans muted" font-size="20">아메리카노 1잔</text>
+
+    <rect x="156" y="714" width="576" height="70" rx="10" fill="#111214" stroke="#D7CBB4" stroke-opacity="0.13"/>
+    <text x="180" y="757" class="sans small">먼저 물어볼 만한 것: 현장, 커피머신, CCTV, 출입 기록</text>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <rect x="846" y="294" width="854" height="552" rx="18" fill="url(#panel)" stroke="#D7CBB4" stroke-opacity="0.13"/>
+    <text x="882" y="346" class="sans kicker" font-size="18">AVAILABLE INVESTIGATION THREADS</text>
+
+    <g>
+      <rect x="882" y="382" width="248" height="152" rx="14" fill="#0D0E10" stroke="#D7CBB4" stroke-opacity="0.15"/>
+      <text x="910" y="428" class="sans label">커피머신 기록</text>
+      <text x="910" y="470" class="sans muted">21:16 추출 기록</text>
+      <text x="910" y="508" class="sans muted">직원카드 인증</text>
+    </g>
+    <g>
+      <rect x="1162" y="382" width="248" height="152" rx="14" fill="#0D0E10" stroke="#D7CBB4" stroke-opacity="0.15"/>
+      <text x="1190" y="428" class="sans label">CCTV</text>
+      <text x="1190" y="470" class="sans muted">카운터</text>
+      <text x="1190" y="508" class="sans muted">C구역 복도</text>
+    </g>
+    <g>
+      <rect x="1442" y="382" width="220" height="152" rx="14" fill="#0D0E10" stroke="#D7CBB4" stroke-opacity="0.15"/>
+      <text x="1470" y="428" class="sans label">출입 기록</text>
+      <text x="1470" y="470" class="sans muted">QR / 카드</text>
+      <text x="1470" y="508" class="sans muted">시간대 대조</text>
+    </g>
+
+    <rect x="882" y="580" width="780" height="112" rx="14" fill="#0D0E10" stroke="#D7CBB4" stroke-opacity="0.15"/>
+    <text x="910" y="626" class="sans label">용의자 5명 진술</text>
+    <g opacity="0.92">
+      <circle cx="932" cy="664" r="18" fill="#B9B5AC"/>
+      <circle cx="1016" cy="664" r="18" fill="#B9B5AC"/>
+      <circle cx="1100" cy="664" r="18" fill="#B9B5AC"/>
+      <circle cx="1184" cy="664" r="18" fill="#B9B5AC"/>
+      <circle cx="1268" cy="664" r="18" fill="#B9B5AC"/>
+      <line x1="1318" y1="664" x2="1610" y2="664" stroke="#D7CBB4" stroke-opacity="0.22" stroke-width="6" stroke-linecap="round"/>
+    </g>
+
+    <rect x="882" y="724" width="780" height="74" rx="14" fill="#111214" stroke="#A31D1D" stroke-opacity="0.22"/>
+    <text x="910" y="770" class="sans body">질문 예시: “21시 16분 커피 기록 보여줘” / “CCTV 확인해줘”</text>
+  </g>
+
+  <g class="sans" opacity="0.95">
+    <rect x="92" y="888" width="1608" height="70" rx="16" fill="#0B0C0E" stroke="#D7CBB4" stroke-opacity="0.12"/>
+    <text x="126" y="933" class="small">기록관은 판단하지 않습니다. 유저가 현장 자료, 진술, 기록을 직접 조회하고 의미를 해석해야 합니다.</text>
+  </g>
+</svg>
