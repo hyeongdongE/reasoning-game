@@ -1,28 +1,19 @@
 package com.mysterygame.casefile.service;
 
-import com.mysterygame.casefile.dto.AnswerOptionResponse;
 import com.mysterygame.casefile.dto.CaseDetailResponse;
 import com.mysterygame.casefile.dto.CaseFileResponse;
 import com.mysterygame.casefile.dto.CaseImageResponse;
 import com.mysterygame.casefile.dto.CaseListItemResponse;
-import com.mysterygame.casefile.dto.ClueResponse;
 import com.mysterygame.casefile.dto.SuspectResponse;
-import com.mysterygame.casefile.entity.AnswerOption;
 import com.mysterygame.casefile.entity.CaseFile;
 import com.mysterygame.casefile.entity.CaseImage;
-import com.mysterygame.casefile.entity.Clue;
 import com.mysterygame.casefile.entity.Suspect;
-import com.mysterygame.casefile.repository.AnswerOptionRepository;
 import com.mysterygame.casefile.repository.CaseFileRepository;
 import com.mysterygame.casefile.repository.CaseImageRepository;
-import com.mysterygame.casefile.repository.ClueRepository;
 import com.mysterygame.casefile.repository.SuspectRepository;
 import com.mysterygame.common.exception.NotFoundException;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,21 +23,15 @@ public class CaseFileService {
     private final CaseFileRepository caseFileRepository;
     private final CaseImageRepository caseImageRepository;
     private final SuspectRepository suspectRepository;
-    private final ClueRepository clueRepository;
-    private final AnswerOptionRepository answerOptionRepository;
 
     public CaseFileService(
         CaseFileRepository caseFileRepository,
         CaseImageRepository caseImageRepository,
-        SuspectRepository suspectRepository,
-        ClueRepository clueRepository,
-        AnswerOptionRepository answerOptionRepository
+        SuspectRepository suspectRepository
     ) {
         this.caseFileRepository = caseFileRepository;
         this.caseImageRepository = caseImageRepository;
         this.suspectRepository = suspectRepository;
-        this.clueRepository = clueRepository;
-        this.answerOptionRepository = answerOptionRepository;
     }
 
     @Transactional(readOnly = true)
@@ -68,18 +53,15 @@ public class CaseFileService {
     @Transactional(readOnly = true)
     public CaseDetailResponse getCaseDetail(String slug) {
         CaseFile caseFile = getCaseFileOrThrow(slug);
-        List<CaseImage> images = caseImageRepository.findByCaseFileSlugOrderBySortOrderAsc(slug);
+        List<CaseImage> images = caseImageRepository.findByCaseFileSlugOrderBySortOrderAsc(slug).stream()
+            .filter(image -> image.getSortOrder() <= 3)
+            .toList();
         List<Suspect> suspects = suspectRepository.findByCaseFileSlugOrderBySortOrderAsc(slug);
-        List<Clue> clues = clueRepository.findByCaseFileSlugOrderBySortOrderAsc(slug);
-        List<AnswerOption> options =
-            answerOptionRepository.findByCaseFileSlugOrderByCategoryAscSortOrderAsc(slug);
 
         return new CaseDetailResponse(
             toCaseFileResponse(caseFile),
             images.stream().map(this::toImageResponse).toList(),
-            suspects.stream().map(this::toSuspectResponse).toList(),
-            clues.stream().map(this::toClueResponse).toList(),
-            toGroupedAnswerOptions(options)
+            suspects.stream().map(this::toSuspectResponse).toList()
         );
     }
 
@@ -129,38 +111,7 @@ public class CaseFileService {
             suspect.getRole(),
             suspect.getDescription(),
             suspect.getFirstStatement(),
-            suspect.getSuspiciousPoint(),
             suspect.getSortOrder()
-        );
-    }
-
-    private ClueResponse toClueResponse(Clue clue) {
-        return new ClueResponse(
-            clue.getId(),
-            clue.getTitle(),
-            clue.getDescription(),
-            clue.getSortOrder()
-        );
-    }
-
-    private Map<String, List<AnswerOptionResponse>> toGroupedAnswerOptions(
-        List<AnswerOption> options
-    ) {
-        return options.stream()
-            .collect(Collectors.groupingBy(
-                AnswerOption::getCategory,
-                LinkedHashMap::new,
-                Collectors.mapping(this::toAnswerOptionResponse, Collectors.toList())
-            ));
-    }
-
-    private AnswerOptionResponse toAnswerOptionResponse(AnswerOption option) {
-        return new AnswerOptionResponse(
-            option.getId(),
-            option.getCategory(),
-            option.getLabel(),
-            option.getValue(),
-            option.getSortOrder()
         );
     }
 }

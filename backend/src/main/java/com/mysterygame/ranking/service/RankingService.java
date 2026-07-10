@@ -33,7 +33,9 @@ public class RankingService {
                     index + 1,
                     submission.getNickname(),
                     submission.getElapsedSeconds(),
+                    submission.getUsedQuestionCount(),
                     submission.getUsedHintCount(),
+                    submission.getWrongAttemptCount(),
                     submission.getSubmittedAt()
                 );
             })

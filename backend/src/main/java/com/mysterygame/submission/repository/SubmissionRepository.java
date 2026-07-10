@@ -22,7 +22,11 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
         where submission.caseFile.slug = :slug
           and submission.isCorrect = true
           and submission.isRanked = true
-        order by submission.elapsedSeconds asc, submission.usedHintCount asc, submission.submittedAt asc
+        order by submission.elapsedSeconds asc,
+          submission.usedQuestionCount asc,
+          submission.usedHintCount asc,
+          submission.wrongAttemptCount asc,
+          submission.submittedAt asc
         limit 20
         """)
     List<Submission> findTop20RankedCorrectByCaseSlug(@Param("slug") String slug);

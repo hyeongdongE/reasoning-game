@@ -3,6 +3,10 @@ package com.mysterygame.casefile.controller;
 import com.mysterygame.casefile.dto.CaseDetailResponse;
 import com.mysterygame.casefile.dto.CaseListItemResponse;
 import com.mysterygame.casefile.service.CaseFileService;
+import com.mysterygame.investigation.dto.AskQuestionResponse;
+import com.mysterygame.investigation.dto.InvestigationAnswerResponse;
+import com.mysterygame.investigation.dto.InvestigationQuestionRequest;
+import com.mysterygame.investigation.service.InvestigationService;
 import com.mysterygame.player.dto.StartCaseRequest;
 import com.mysterygame.player.dto.StartCaseResponse;
 import com.mysterygame.player.service.PlayerSessionService;
@@ -27,17 +31,20 @@ import org.springframework.web.bind.annotation.RestController;
 public class CaseFileController {
     private final CaseFileService caseFileService;
     private final PlayerSessionService playerSessionService;
+    private final InvestigationService investigationService;
     private final SubmissionService submissionService;
     private final RankingService rankingService;
 
     public CaseFileController(
         CaseFileService caseFileService,
         PlayerSessionService playerSessionService,
+        InvestigationService investigationService,
         SubmissionService submissionService,
         RankingService rankingService
     ) {
         this.caseFileService = caseFileService;
         this.playerSessionService = playerSessionService;
+        this.investigationService = investigationService;
         this.submissionService = submissionService;
         this.rankingService = rankingService;
     }
@@ -58,6 +65,22 @@ public class CaseFileController {
         @Valid @RequestBody StartCaseRequest request
     ) {
         return playerSessionService.start(slug, request);
+    }
+
+    @PostMapping("/{slug}/investigation/questions")
+    public InvestigationAnswerResponse askInvestigationQuestion(
+        @PathVariable String slug,
+        @Valid @RequestBody InvestigationQuestionRequest request
+    ) {
+        return investigationService.ask(slug, request);
+    }
+
+    @PostMapping("/{slug}/ask")
+    public AskQuestionResponse ask(
+        @PathVariable String slug,
+        @Valid @RequestBody InvestigationQuestionRequest request
+    ) {
+        return investigationService.askQuestion(slug, request);
     }
 
     @PostMapping("/{slug}/submit")

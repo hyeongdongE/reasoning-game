@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
@@ -19,7 +20,7 @@ import java.time.LocalDateTime;
     name = "submissions",
     indexes = @Index(
         name = "idx_submission_ranking",
-        columnList = "case_file_id,is_correct,is_ranked,elapsed_seconds"
+        columnList = "case_file_id,is_correct,is_ranked,elapsed_seconds,used_question_count,used_hint_count,wrong_attempt_count,submitted_at"
     )
 )
 public class Submission {
@@ -37,25 +38,30 @@ public class Submission {
     @Column(nullable = false, length = 32)
     private String nickname;
 
-    @Column(name = "culprit_option_id", nullable = false)
-    private Long culpritOptionId;
+    @Lob
+    @Column(name = "culprit_text", nullable = false, columnDefinition = "TEXT")
+    private String culpritText;
 
-    @Column(name = "method_option_id", nullable = false)
-    private Long methodOptionId;
+    @Lob
+    @Column(name = "motive_text", nullable = false, columnDefinition = "TEXT")
+    private String motiveText;
 
-    @Column(name = "motive_option_id", nullable = false)
-    private Long motiveOptionId;
+    @Column(name = "culprit_correct", nullable = false)
+    private boolean culpritCorrect;
 
-    @Column(name = "evidence_option_id", nullable = false)
-    private Long evidenceOptionId;
+    @Column(name = "motive_correct", nullable = false)
+    private boolean motiveCorrect;
 
     @Column(name = "is_correct", nullable = false)
     private boolean isCorrect;
 
-    @Column(name = "used_hint_count", nullable = false)
+    @Column(name = "used_hint_count", nullable = false, columnDefinition = "int default 0")
     private int usedHintCount;
 
-    @Column(name = "wrong_attempt_count", nullable = false)
+    @Column(name = "used_question_count", nullable = false, columnDefinition = "int default 0")
+    private Integer usedQuestionCount;
+
+    @Column(name = "wrong_attempt_count", nullable = false, columnDefinition = "int default 0")
     private int wrongAttemptCount;
 
     @Column(name = "elapsed_seconds", nullable = false)
@@ -74,12 +80,13 @@ public class Submission {
         CaseFile caseFile,
         String playerToken,
         String nickname,
-        Long culpritOptionId,
-        Long methodOptionId,
-        Long motiveOptionId,
-        Long evidenceOptionId,
+        String culpritText,
+        String motiveText,
+        boolean culpritCorrect,
+        boolean motiveCorrect,
         boolean isCorrect,
         int usedHintCount,
+        int usedQuestionCount,
         int wrongAttemptCount,
         int elapsedSeconds,
         boolean isRanked
@@ -87,12 +94,13 @@ public class Submission {
         this.caseFile = caseFile;
         this.playerToken = playerToken;
         this.nickname = nickname;
-        this.culpritOptionId = culpritOptionId;
-        this.methodOptionId = methodOptionId;
-        this.motiveOptionId = motiveOptionId;
-        this.evidenceOptionId = evidenceOptionId;
+        this.culpritText = culpritText;
+        this.motiveText = motiveText;
+        this.culpritCorrect = culpritCorrect;
+        this.motiveCorrect = motiveCorrect;
         this.isCorrect = isCorrect;
         this.usedHintCount = usedHintCount;
+        this.usedQuestionCount = usedQuestionCount;
         this.wrongAttemptCount = wrongAttemptCount;
         this.elapsedSeconds = elapsedSeconds;
         this.isRanked = isRanked;
@@ -121,20 +129,20 @@ public class Submission {
         return nickname;
     }
 
-    public Long getCulpritOptionId() {
-        return culpritOptionId;
+    public String getCulpritText() {
+        return culpritText;
     }
 
-    public Long getMethodOptionId() {
-        return methodOptionId;
+    public String getMotiveText() {
+        return motiveText;
     }
 
-    public Long getMotiveOptionId() {
-        return motiveOptionId;
+    public boolean isCulpritCorrect() {
+        return culpritCorrect;
     }
 
-    public Long getEvidenceOptionId() {
-        return evidenceOptionId;
+    public boolean isMotiveCorrect() {
+        return motiveCorrect;
     }
 
     public boolean isCorrect() {
@@ -143,6 +151,10 @@ public class Submission {
 
     public int getUsedHintCount() {
         return usedHintCount;
+    }
+
+    public int getUsedQuestionCount() {
+        return usedQuestionCount == null ? 0 : usedQuestionCount;
     }
 
     public int getWrongAttemptCount() {

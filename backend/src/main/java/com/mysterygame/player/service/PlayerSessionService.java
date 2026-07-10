@@ -49,7 +49,9 @@ public class PlayerSessionService {
             slug,
             session.getPlayerToken(),
             session.getNickname(),
-            session.getStartedAt()
+            session.getStartedAt(),
+            session.getUsedQuestionCount(),
+            session.getQuestionLimit()
         );
     }
 

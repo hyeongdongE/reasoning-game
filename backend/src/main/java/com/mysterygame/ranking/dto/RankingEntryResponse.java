@@ -6,7 +6,9 @@ public record RankingEntryResponse(
     int rank,
     String nickname,
     int elapsedSeconds,
+    int usedQuestionCount,
     int usedHintCount,
+    int wrongAttemptCount,
     LocalDateTime submittedAt
 ) {
 }

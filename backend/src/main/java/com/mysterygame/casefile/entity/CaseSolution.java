@@ -24,17 +24,16 @@ public class CaseSolution {
     @JoinColumn(name = "case_file_id", nullable = false, unique = true)
     private CaseFile caseFile;
 
-    @Column(name = "culprit_option_id", nullable = false)
-    private Long culpritOptionId;
+    @Column(name = "culprit_name", nullable = false, length = 100)
+    private String culpritName;
 
-    @Column(name = "method_option_id", nullable = false)
-    private Long methodOptionId;
+    @Lob
+    @Column(name = "motive_canonical", nullable = false, columnDefinition = "TEXT")
+    private String motiveCanonical;
 
-    @Column(name = "motive_option_id", nullable = false)
-    private Long motiveOptionId;
-
-    @Column(name = "evidence_option_id", nullable = false)
-    private Long evidenceOptionId;
+    @Lob
+    @Column(name = "motive_keyword_groups_json", nullable = false, columnDefinition = "TEXT")
+    private String motiveKeywordGroupsJson;
 
     @Lob
     @Column(nullable = false, columnDefinition = "TEXT")
@@ -48,17 +47,15 @@ public class CaseSolution {
 
     public CaseSolution(
         CaseFile caseFile,
-        Long culpritOptionId,
-        Long methodOptionId,
-        Long motiveOptionId,
-        Long evidenceOptionId,
+        String culpritName,
+        String motiveCanonical,
+        String motiveKeywordGroupsJson,
         String explanation
     ) {
         this.caseFile = caseFile;
-        this.culpritOptionId = culpritOptionId;
-        this.methodOptionId = methodOptionId;
-        this.motiveOptionId = motiveOptionId;
-        this.evidenceOptionId = evidenceOptionId;
+        this.culpritName = culpritName;
+        this.motiveCanonical = motiveCanonical;
+        this.motiveKeywordGroupsJson = motiveKeywordGroupsJson;
         this.explanation = explanation;
     }
 
@@ -77,20 +74,16 @@ public class CaseSolution {
         return caseFile;
     }
 
-    public Long getCulpritOptionId() {
-        return culpritOptionId;
+    public String getCulpritName() {
+        return culpritName;
     }
 
-    public Long getMethodOptionId() {
-        return methodOptionId;
+    public String getMotiveCanonical() {
+        return motiveCanonical;
     }
 
-    public Long getMotiveOptionId() {
-        return motiveOptionId;
-    }
-
-    public Long getEvidenceOptionId() {
-        return evidenceOptionId;
+    public String getMotiveKeywordGroupsJson() {
+        return motiveKeywordGroupsJson;
     }
 
     public String getExplanation() {

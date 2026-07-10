@@ -9,6 +9,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface AnswerOptionRepository extends JpaRepository<AnswerOption, Long> {
     List<AnswerOption> findByCaseFileSlugOrderByCategoryAscSortOrderAsc(String slug);
 
+    List<AnswerOption> findByCaseFileAndCategoryOrderBySortOrderAsc(
+        CaseFile caseFile,
+        String category
+    );
+
     Optional<AnswerOption> findByCaseFileAndCategoryAndValue(
         CaseFile caseFile,
         String category,

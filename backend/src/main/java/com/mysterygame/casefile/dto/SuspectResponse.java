@@ -6,7 +6,6 @@ public record SuspectResponse(
     String role,
     String description,
     String firstStatement,
-    String suspiciousPoint,
     int sortOrder
 ) {
 }

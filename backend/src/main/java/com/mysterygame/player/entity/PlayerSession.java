@@ -28,6 +28,8 @@ import java.time.LocalDateTime;
     )
 )
 public class PlayerSession {
+    public static final int DEFAULT_QUESTION_LIMIT = 10;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -45,6 +47,15 @@ public class PlayerSession {
     @Column(name = "started_at", nullable = false)
     private LocalDateTime startedAt;
 
+    @Column(name = "question_limit", nullable = false, columnDefinition = "int default 10")
+    private Integer questionLimit;
+
+    @Column(name = "used_question_count", nullable = false, columnDefinition = "int default 0")
+    private Integer usedQuestionCount;
+
+    @Column(name = "hint_used_count", nullable = false, columnDefinition = "int default 0")
+    private Integer hintUsedCount;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -61,16 +72,32 @@ public class PlayerSession {
         this.playerToken = playerToken;
         this.nickname = nickname;
         this.startedAt = startedAt;
+        this.questionLimit = DEFAULT_QUESTION_LIMIT;
+        this.usedQuestionCount = 0;
+        this.hintUsedCount = 0;
     }
 
     public void updateNickname(String nickname) {
         this.nickname = nickname;
     }
 
+    public void incrementUsedQuestionCount() {
+        this.usedQuestionCount = getUsedQuestionCount() + 1;
+    }
+
     @PrePersist
     void onCreate() {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
+        }
+        if (questionLimit == null) {
+            questionLimit = DEFAULT_QUESTION_LIMIT;
+        }
+        if (usedQuestionCount == null) {
+            usedQuestionCount = 0;
+        }
+        if (hintUsedCount == null) {
+            hintUsedCount = 0;
         }
     }
 
@@ -92,6 +119,18 @@ public class PlayerSession {
 
     public LocalDateTime getStartedAt() {
         return startedAt;
+    }
+
+    public Integer getQuestionLimit() {
+        return questionLimit;
+    }
+
+    public Integer getUsedQuestionCount() {
+        return usedQuestionCount == null ? 0 : usedQuestionCount;
+    }
+
+    public Integer getHintUsedCount() {
+        return hintUsedCount == null ? 0 : hintUsedCount;
     }
 
     public LocalDateTime getCreatedAt() {

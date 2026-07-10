@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import Link from "next/link";
-import { AlertTriangle, ChevronLeft, Clock3, Loader2, Medal, Trophy } from "lucide-react";
+import { AlertTriangle, ChevronLeft, Clock3, HelpCircle, Loader2, Medal, Trophy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, type RankingEntry } from "@/src/lib/api";
 import { EmptyFile, MysteryHeader, MysteryShell } from "./MysteryUI";
@@ -26,6 +26,10 @@ function formatSubmittedAt(value: string) {
     hour: "2-digit",
     minute: "2-digit"
   }).format(date);
+}
+
+function formatRankingSummary(entry: RankingEntry) {
+  return `${formatClock(entry.elapsedSeconds)} / 질문 ${entry.usedQuestionCount}회 / 힌트 ${entry.usedHintCount}회`;
 }
 
 export function RankingBoard({ slug }: { slug: string }) {
@@ -62,10 +66,10 @@ export function RankingBoard({ slug }: { slug: string }) {
             Detective Leaderboard
           </p>
           <h1 className="mt-4 text-balance text-4xl font-black leading-tight text-casefile-text sm:text-6xl">
-            실시간 추리 랭킹
+            사건판 랭킹
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-8 text-casefile-muted">
-            가장 빠르게 진실에 도달한 탐정들
+            정답 제출 중 첫 제출 기록만 대상으로 하며, 시간과 질문 수가 적을수록 유리합니다.
           </p>
         </div>
       </section>
@@ -88,11 +92,13 @@ export function RankingBoard({ slug }: { slug: string }) {
         <div className="flex flex-col gap-2 border-b border-casefile-line bg-black/24 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-[11px] font-black uppercase tracking-[0.26em] text-casefile-amber">
-              Correct Submissions Only
+              Correct Ranked Submissions
             </p>
-            <h2 className="mt-1 text-2xl font-black text-casefile-text">수사 기록표</h2>
+            <h2 className="mt-1 text-2xl font-black text-casefile-text">수사 기록</h2>
           </div>
-          <span className="text-sm text-casefile-muted">정답 · 첫 제출 · 빠른 시간순</span>
+          <span className="text-sm text-casefile-muted">
+            시간 / 질문 / 힌트 / 오답 순 정렬
+          </span>
         </div>
 
         {rankings.length > 0 ? (
@@ -104,7 +110,7 @@ export function RankingBoard({ slug }: { slug: string }) {
                 <li
                   key={`${entry.rank}-${entry.nickname}-${entry.submittedAt}`}
                   className={clsx(
-                    "grid grid-cols-[52px_minmax(0,1fr)] gap-3 px-4 py-4 sm:grid-cols-[64px_minmax(0,1fr)_160px_120px] sm:items-center",
+                    "grid grid-cols-[52px_minmax(0,1fr)] gap-3 px-4 py-4 lg:grid-cols-[64px_minmax(0,1fr)_minmax(240px,360px)_100px] lg:items-center",
                     entry.rank === 1
                       ? "bg-casefile-deep/32"
                       : topThree
@@ -135,20 +141,23 @@ export function RankingBoard({ slug }: { slug: string }) {
                     </p>
                   </div>
 
-                  <div className="col-start-2 flex items-center gap-2 text-lg font-black text-casefile-paper sm:col-start-auto">
-                    <Clock3 aria-hidden className="h-4 w-4 text-casefile-blood" />
-                    {formatClock(entry.elapsedSeconds)}
+                  <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold text-casefile-paper lg:col-start-auto">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock3 aria-hidden className="h-4 w-4 text-casefile-blood" />
+                      {formatRankingSummary(entry)}
+                    </span>
                   </div>
 
-                  <div className="col-start-2 text-sm font-bold text-casefile-muted sm:col-start-auto sm:text-right">
-                    힌트 {entry.usedHintCount}회
+                  <div className="col-start-2 flex items-center gap-1 text-sm font-bold text-casefile-muted lg:col-start-auto lg:justify-end">
+                    <HelpCircle aria-hidden className="h-4 w-4 text-casefile-blood" />
+                    오답 {entry.wrongAttemptCount}회
                   </div>
                 </li>
               );
             })}
           </ol>
         ) : (
-          !loading && <EmptyFile message="아직 정답자가 없습니다" />
+          !loading && <EmptyFile message="아직 기록된 제출이 없습니다" />
         )}
       </section>
     </MysteryShell>

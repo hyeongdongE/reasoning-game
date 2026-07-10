@@ -37,33 +37,15 @@ export type Suspect = {
   role: string;
   description: string;
   firstStatement: string;
-  suspiciousPoint: string;
-  sortOrder: number;
-};
-
-export type Clue = {
-  id: number;
-  title: string;
-  description: string;
   sortOrder: number;
 };
 
 export type AnswerCategory = "culprit" | "method" | "motive" | "evidence";
 
-export type AnswerOption = {
-  id: number;
-  category: AnswerCategory;
-  label: string;
-  value: string;
-  sortOrder: number;
-};
-
 export type CaseDetail = {
   caseInfo: CaseInfo;
   images: CaseImage[];
   suspects: Suspect[];
-  clues: Clue[];
-  answerOptions: Partial<Record<AnswerCategory, AnswerOption[]>>;
 };
 
 export type StartCaseRequest = {
@@ -76,30 +58,84 @@ export type StartCaseResponse = {
   playerToken: string;
   nickname: string;
   startedAt: string;
+  usedQuestionCount: number;
+  questionLimit: number;
 };
 
 export type SubmitRequest = {
   playerToken: string;
   nickname: string;
-  culpritOptionId: number;
-  methodOptionId: number;
-  motiveOptionId: number;
-  evidenceOptionId: number;
-  usedHintCount: number;
+  culpritText: string;
+  motiveText: string;
 };
 
 export type SubmitResponse = {
   isCorrect: boolean;
+  culpritCorrect: boolean;
+  motiveCorrect: boolean;
   elapsedSeconds: number;
+  usedQuestionCount: number;
   isRanked: boolean;
   message: string;
+};
+
+export type InvestigationQuestionRequest = {
+  playerToken: string;
+  nickname?: string;
+  question: string;
+};
+
+export type InvestigationItem = {
+  category: string;
+  target: string;
+  title: string;
+  answer: string;
+  importance: "LOW" | "MEDIUM" | "HIGH" | "CORE" | string;
+  spoilerLevel: number;
+  judgementRisk: "LOW" | "MEDIUM" | "HIGH" | string;
+};
+
+export type InvestigationAnswerResponse = {
+  questionType:
+    | "MATERIAL_REQUEST"
+    | "COMPARISON_REQUEST"
+    | "JUDGEMENT_REQUEST"
+    | "DIRECT_ANSWER_REQUEST"
+    | "UNKNOWN";
+  blocked: boolean;
+  message: string;
+  items: InvestigationItem[];
+  usedQuestionCount: number;
+};
+
+export type AskMatchedItem = {
+  id: number;
+  title: string;
+  category: string;
+  target: string;
+};
+
+export type AskQuestionResponse = {
+  answer: string;
+  questionType:
+    | "MATERIAL_REQUEST"
+    | "COMPARISON_REQUEST"
+    | "JUDGEMENT_REQUEST"
+    | "DIRECT_ANSWER_REQUEST"
+    | "UNKNOWN";
+  consumedQuestion: boolean;
+  usedQuestionCount: number;
+  questionLimit: number;
+  matchedItems: AskMatchedItem[];
 };
 
 export type RankingEntry = {
   rank: number;
   nickname: string;
   elapsedSeconds: number;
+  usedQuestionCount: number;
   usedHintCount: number;
+  wrongAttemptCount: number;
   submittedAt: string;
 };
 
@@ -165,6 +201,20 @@ export const api = {
 
   submitCase(slug: string, body: SubmitRequest) {
     return apiFetch<SubmitResponse>(`/api/cases/${slug}/submit`, {
+      method: "POST",
+      body: JSON.stringify(body)
+    });
+  },
+
+  askInvestigationQuestion(slug: string, body: InvestigationQuestionRequest) {
+    return apiFetch<InvestigationAnswerResponse>(`/api/cases/${slug}/investigation/questions`, {
+      method: "POST",
+      body: JSON.stringify(body)
+    });
+  },
+
+  askCaseQuestion(slug: string, body: InvestigationQuestionRequest) {
+    return apiFetch<AskQuestionResponse>(`/api/cases/${slug}/ask`, {
       method: "POST",
       body: JSON.stringify(body)
     });
