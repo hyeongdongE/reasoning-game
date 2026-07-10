@@ -71,6 +71,7 @@ MYSQL_ROOT_PASSWORD=change-this-root-password
 MYSQL_DATABASE=mystery_game
 MYSQL_USER=mystery_user
 MYSQL_PASSWORD=change-this-mysql-password
+MYSQL_HOST_PORT=3307
 
 FRONTEND_ORIGIN=http://aiworker:3000
 NEXT_PUBLIC_API_BASE_URL=http://aiworker:8080

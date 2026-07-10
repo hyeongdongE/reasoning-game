@@ -21,6 +21,8 @@ docker compose up -d --build
 - Backend API: `http://localhost:8080`
 - MySQL: `localhost:3306`
 
+If port `3306` is already used on the host, set `MYSQL_HOST_PORT` in `.env`.
+
 Deployment details are in [docs/deploy.md](docs/deploy.md).
 
 ## Add A Case
