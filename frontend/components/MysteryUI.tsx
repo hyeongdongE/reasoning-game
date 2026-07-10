@@ -22,11 +22,10 @@ export function MysteryShell({ children, className }: MysteryShellProps) {
 
 export function MysteryHeader({ rankingHref = "/cases/case-001/ranking" }: { rankingHref?: string }) {
   return (
-    <header className="mb-5 border border-casefile-line bg-black/42 shadow-evidence backdrop-blur-sm">
-      <div className="evidence-tape h-1.5 w-full" />
+    <header className="readable-panel mb-5 backdrop-blur-sm">
       <div className="flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <Link href="/" className="mystery-focus group inline-flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center border border-casefile-blood/70 bg-casefile-deep/35 text-casefile-paper shadow-redglow">
+          <span className="flex h-11 w-11 items-center justify-center border border-casefile-blood/45 bg-casefile-deep/18 text-casefile-paper">
             <LockKeyhole aria-hidden className="h-5 w-5" />
           </span>
           <span>
@@ -41,13 +40,13 @@ export function MysteryHeader({ rankingHref = "/cases/case-001/ranking" }: { ran
         <nav className="flex items-center gap-2 text-sm font-bold text-casefile-muted">
           <Link
             href="/"
-            className="mystery-focus min-h-11 border border-casefile-line bg-casefile-panel/80 px-4 py-3 transition hover:border-casefile-blood hover:text-casefile-text"
+            className="mystery-focus min-h-11 border border-casefile-line bg-black/18 px-4 py-3 transition hover:border-casefile-amber hover:text-casefile-text"
           >
             사건 목록
           </Link>
           <Link
             href={rankingHref}
-            className="mystery-focus min-h-11 border border-casefile-blood/70 bg-casefile-deep/25 px-4 py-3 text-casefile-paper transition hover:bg-casefile-blood/25"
+            className="mystery-focus min-h-11 border border-casefile-blood/45 bg-casefile-deep/18 px-4 py-3 text-casefile-paper transition hover:bg-casefile-blood/18"
           >
             랭킹
           </Link>
@@ -67,16 +66,15 @@ type EvidencePanelProps = {
 
 export function EvidencePanel({ title, kicker, children, action, className }: EvidencePanelProps) {
   return (
-    <section className={clsx("panel-texture relative overflow-hidden border border-casefile-line shadow-evidence", className)}>
-      <div className="absolute left-0 top-0 h-full w-1 bg-casefile-blood" />
-      <div className="flex flex-col gap-4 border-b border-casefile-line/80 bg-black/20 px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-5">
+    <section className={clsx("readable-panel relative overflow-hidden", className)}>
+      <div className="flex flex-col gap-4 border-b border-casefile-line/70 bg-black/12 px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-5">
         <div>
           {kicker ? (
-            <p className="text-[11px] font-black uppercase tracking-[0.26em] text-casefile-amber">
+            <p className="readable-kicker">
               {kicker}
             </p>
           ) : null}
-          <h2 className="mt-1 text-2xl font-black leading-tight text-casefile-text">{title}</h2>
+          <h2 className="mt-1 text-xl font-black leading-tight text-casefile-text sm:text-2xl">{title}</h2>
         </div>
         {action}
       </div>
@@ -240,8 +238,7 @@ export function CaseImageCarousel({ images }: { images: CaseImage[] }) {
 
 export function AnswerPanel({ children }: { children: ReactNode }) {
   return (
-    <section className="answer-panel-bg relative overflow-hidden border border-casefile-blood/55 shadow-redglow">
-      <div className="evidence-tape h-1.5 w-full" />
+    <section className="readable-panel relative overflow-hidden border-casefile-blood/30">
       <div className="p-4 sm:p-5">{children}</div>
     </section>
   );

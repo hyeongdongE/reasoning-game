@@ -157,15 +157,15 @@ function questionState(remainingQuestions: number, questionLimit: number) {
 function categoryTone(category: string) {
   switch (category) {
     case "CCTV":
-      return "border-sky-500/45 bg-sky-950/20 text-sky-100";
+      return "border-sky-500/30 bg-sky-950/12 text-sky-100";
     case "RECORD":
-      return "border-casefile-amber/45 bg-yellow-950/15 text-casefile-paper";
+      return "border-casefile-amber/32 bg-yellow-950/10 text-casefile-paper";
     case "SUSPECT_STATEMENT":
-      return "border-violet-400/40 bg-violet-950/18 text-violet-100";
+      return "border-violet-400/28 bg-violet-950/12 text-violet-100";
     case "ALIBI":
-      return "border-emerald-400/40 bg-emerald-950/15 text-emerald-100";
+      return "border-emerald-400/28 bg-emerald-950/10 text-emerald-100";
     case "COMPARISON":
-      return "border-casefile-blood/55 bg-casefile-deep/18 text-casefile-paper";
+      return "border-casefile-blood/34 bg-casefile-deep/12 text-casefile-paper";
     default:
       return "border-casefile-line bg-casefile-panel/70 text-casefile-muted";
   }
@@ -421,14 +421,13 @@ export function CaseDetailGame({ slug }: { slug: string }) {
         사건 목록
       </Link>
 
-      <section className="panel-texture overflow-hidden border border-casefile-line shadow-evidence">
-        <div className="evidence-tape h-1.5 w-full" />
+      <section className="readable-panel overflow-hidden">
         <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-end">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.28em] text-casefile-amber">
+            <p className="readable-kicker">
               {getCaseCode(caseInfo.slug)}
             </p>
-            <h1 className="mt-3 text-balance text-4xl font-black leading-tight text-casefile-text sm:text-6xl">
+            <h1 className="mt-3 text-balance text-3xl font-black leading-tight text-casefile-text sm:text-5xl">
               {caseInfo.title}
             </h1>
             <p className="mt-5 max-w-3xl text-base leading-8 text-casefile-muted">
@@ -436,16 +435,16 @@ export function CaseDetailGame({ slug }: { slug: string }) {
             </p>
           </div>
           <div className="grid gap-2 text-sm font-bold text-casefile-muted sm:grid-cols-2 lg:grid-cols-1">
-            <span className="border border-casefile-line bg-black/30 px-3 py-2">
+            <span className="readable-chip px-3 py-2">
               난이도 {caseInfo.difficulty}
             </span>
-            <span className="border border-casefile-line bg-black/30 px-3 py-2">
+            <span className="readable-chip px-3 py-2">
               용의자 {caseInfo.suspectCount}명
             </span>
-            <span className="border border-casefile-line bg-black/30 px-3 py-2">
+            <span className="readable-chip px-3 py-2">
               조사 DB {caseInfo.clueCount}건
             </span>
-            <span className="border border-casefile-blood/60 bg-casefile-deep/20 px-3 py-2 text-casefile-paper">
+            <span className="border border-casefile-blood/35 bg-casefile-deep/12 px-3 py-2 text-casefile-paper">
               {caseInfo.status}
             </span>
           </div>
@@ -454,16 +453,16 @@ export function CaseDetailGame({ slug }: { slug: string }) {
 
       <section
         id="investigation-desk"
-        className="mt-5 border border-casefile-blood/60 bg-casefile-panel/92 shadow-redglow"
+        className="readable-panel mt-5"
       >
         <div className="grid gap-5 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.26em] text-casefile-amber">
+                <p className="readable-kicker">
                   Investigation Desk
                 </p>
-                <h2 className="mt-1 text-2xl font-black text-casefile-text">
+                <h2 className="mt-1 text-xl font-black text-casefile-text sm:text-2xl">
                   수사 기록관에게 질문하세요
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-casefile-muted">
@@ -487,7 +486,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
                 disabled={!startedAt || asking || questionLimitReached}
                 maxLength={200}
                 placeholder="예: 커피머신 기록 보여줘 / 김서윤 진술 알려줘 / 21시 10분 CCTV 확인해줘"
-                className="mystery-input min-h-[96px] flex-1 px-3 py-3 text-sm leading-6"
+                className="mystery-input min-h-[88px] flex-1 px-3 py-3 text-sm leading-6"
               />
               <MysteryButton
                 onClick={() => askQuestion()}
@@ -511,7 +510,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
                   type="button"
                   onClick={() => setQuestion(item.question)}
                   disabled={!startedAt || asking || questionLimitReached}
-                  className="mystery-focus border border-casefile-line bg-black/24 px-3 py-2 text-xs font-bold text-casefile-muted transition hover:border-casefile-blood hover:text-casefile-text disabled:opacity-45"
+                  className="mystery-focus border border-casefile-line bg-black/18 px-3 py-2 text-xs font-bold text-casefile-muted transition hover:border-casefile-amber hover:text-casefile-text disabled:opacity-45"
                 >
                   {item.label}
                 </button>
@@ -539,7 +538,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
               {starting ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
               {startedAt ? "수사 세션 갱신" : "수사 시작"}
             </MysteryButton>
-            <div className="border border-casefile-line bg-black/20 p-3 text-xs leading-5 text-casefile-muted">
+            <div className="readable-panel-quiet p-3 text-xs leading-5 text-casefile-muted">
               <p className="font-bold text-casefile-paper">{status.label}</p>
               <p className="mt-1">{status.description}</p>
               <p className="mt-2">진행 시간 {formatElapsed(elapsedMs)}</p>
@@ -549,13 +548,13 @@ export function CaseDetailGame({ slug }: { slug: string }) {
       </section>
 
       {error ? (
-        <div className="mt-5 flex gap-2 border border-casefile-blood bg-casefile-deep/22 p-3 text-sm leading-6 text-red-100">
+        <div className="mt-5 flex gap-2 border border-casefile-blood/45 bg-casefile-deep/14 p-3 text-sm leading-6 text-red-100">
           <AlertTriangle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
           {error}
         </div>
       ) : null}
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid gap-5">
           <CaseImageCarousel images={caseFile.images} />
 
@@ -593,7 +592,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
           >
             <div className="grid gap-3">
               {investigationLog.length === 0 ? (
-                <div className="flex min-h-[220px] flex-col items-center justify-center border border-casefile-line bg-black/18 px-5 py-8 text-center">
+                <div className="readable-panel-quiet flex min-h-[220px] flex-col items-center justify-center px-5 py-8 text-center">
                   <Search aria-hidden className="h-8 w-8 text-casefile-blood" />
                   <p className="mt-3 text-sm font-bold text-casefile-text">아직 질문 기록이 없습니다.</p>
                   <p className="mt-2 max-w-md text-xs leading-6 text-casefile-muted">
@@ -608,7 +607,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
                     <article
                       key={entry.id}
                       className={clsx(
-                        "border bg-casefile-panel/45 p-4",
+                        "border bg-black/16 p-4",
                         blocked ? "border-casefile-line" : "border-casefile-line"
                       )}
                     >
@@ -620,7 +619,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
                           {entry.response.consumedQuestion ? "질문 1회 사용" : "질문 수 유지"}
                         </span>
                       </div>
-                      <p className="mt-3 border-l-2 border-casefile-blood bg-black/22 pl-3 text-sm leading-6 text-casefile-text">
+                      <p className="mt-3 border-l-2 border-casefile-blood/70 bg-black/16 pl-3 text-sm leading-6 text-casefile-text">
                         Q. {entry.question}
                       </p>
                       <p className="mt-3 whitespace-pre-line text-sm leading-7 text-casefile-muted">
@@ -631,7 +630,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
                           {entry.response.matchedItems.map((item) => (
                             <span
                               key={item.id}
-                              className="inline-flex items-center gap-1.5 border border-casefile-line bg-black/24 px-2.5 py-1 text-[11px] font-bold text-casefile-paper"
+                              className="inline-flex items-center gap-1.5 border border-casefile-line bg-black/14 px-2.5 py-1 text-[11px] font-bold text-casefile-paper"
                             >
                               <FileText aria-hidden className="h-3 w-3 text-casefile-blood" />
                               {item.title}
@@ -648,9 +647,9 @@ export function CaseDetailGame({ slug }: { slug: string }) {
         </div>
 
         <aside className="grid gap-5 lg:sticky lg:top-5 lg:self-start">
-          <section className="border border-casefile-line bg-casefile-panel/88 shadow-evidence">
-            <div className="border-b border-casefile-line bg-black/24 px-4 py-3">
-              <p className="text-[11px] font-black uppercase tracking-[0.22em] text-casefile-amber">
+          <section className="readable-panel">
+            <div className="border-b border-casefile-line/70 bg-black/12 px-4 py-3">
+              <p className="readable-kicker">
                 Acquired Files
               </p>
               <h2 className="mt-1 text-xl font-black text-casefile-text">
@@ -662,10 +661,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
                 collectedItems.map((item) => (
                   <div
                     key={item.id}
-                    className={clsx(
-                      "border px-3 py-2 text-xs font-bold",
-                      categoryTone(item.category)
-                    )}
+                    className={clsx("border px-3 py-2 text-xs font-bold", categoryTone(item.category))}
                   >
                     <div className="flex items-center gap-2">
                       <FolderOpen aria-hidden className="h-3.5 w-3.5 shrink-0" />
@@ -679,7 +675,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
               ) : (
                 <div className="flex flex-col items-center justify-center py-8 text-center">
                   <FileSearch aria-hidden className="h-7 w-7 text-casefile-blood" />
-                  <p className="mt-3 text-xs leading-6 text-casefile-muted">
+                  <p className="mt-3 max-w-[220px] text-xs leading-6 text-casefile-muted">
                     질문으로 조회한 조사 자료가 여기에 누적됩니다.
                   </p>
                 </div>
@@ -713,7 +709,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
             <button
               type="button"
               onClick={() => setAnswerOpen((current) => !current)}
-              className="mystery-focus mt-4 flex min-h-11 w-full items-center justify-between border border-casefile-line bg-black/24 px-3 py-3 text-left text-sm font-black text-casefile-paper transition hover:border-casefile-blood"
+              className="mystery-focus mt-4 flex min-h-11 w-full items-center justify-between border border-casefile-line bg-black/18 px-3 py-3 text-left text-sm font-black text-casefile-paper transition hover:border-casefile-amber"
             >
               <span>{answerOpen ? "입력 폼 접기" : "정답 입력 열기"}</span>
               <ChevronDown
@@ -746,7 +742,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
                 ))}
               </div>
             ) : (
-              <div className="mt-4 border border-casefile-line bg-black/20 p-3 text-xs leading-5 text-casefile-muted">
+              <div className="readable-panel-quiet mt-4 p-3 text-xs leading-5 text-casefile-muted">
                 초반에는 자료 확보에 집중하세요. 첫 제출만 랭킹에 반영됩니다.
               </div>
             )}
@@ -761,9 +757,9 @@ export function CaseDetailGame({ slug }: { slug: string }) {
             </MysteryButton>
           </AnswerPanel>
 
-          <section className="border border-casefile-line bg-casefile-panel/88 shadow-evidence">
-            <div className="border-b border-casefile-line bg-black/24 px-4 py-3">
-              <p className="text-[11px] font-black uppercase tracking-[0.22em] text-casefile-amber">
+          <section className="readable-panel">
+            <div className="border-b border-casefile-line/70 bg-black/12 px-4 py-3">
+              <p className="readable-kicker">
                 Ranking Preview
               </p>
               <h2 className="mt-1 text-xl font-black text-casefile-text">랭킹 미리보기</h2>
@@ -773,7 +769,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
                 rankings.slice(0, 3).map((entry) => (
                   <div
                     key={`${entry.rank}-${entry.nickname}-${entry.submittedAt}`}
-                    className="grid grid-cols-[32px_minmax(0,1fr)] gap-2 border border-casefile-line bg-black/22 p-3 text-sm"
+                    className="grid grid-cols-[32px_minmax(0,1fr)] gap-2 border border-casefile-line bg-black/14 p-3 text-sm"
                   >
                     <span className="font-black text-casefile-paper">{entry.rank}</span>
                     <div className="min-w-0">

@@ -55,14 +55,13 @@ export function CaseList() {
     <MysteryShell>
       <MysteryHeader rankingHref={firstRankingHref} />
 
-      <section className="home-hero-board relative overflow-hidden border border-casefile-line shadow-evidence">
-        <div className="absolute inset-x-0 top-0 h-1 bg-casefile-blood" />
-        <div className="grid min-h-[520px] items-end px-5 py-8 sm:min-h-[560px] sm:px-8 lg:px-10">
+      <section className="readable-panel relative overflow-hidden">
+        <div className="grid min-h-[360px] items-end px-5 py-8 sm:min-h-[420px] sm:px-8 lg:px-10">
           <div className="max-w-3xl">
-            <p className="inline-flex border border-casefile-blood/70 bg-black/55 px-3 py-1 text-[11px] font-black uppercase tracking-[0.26em] text-casefile-paper">
+            <p className="readable-kicker inline-flex border border-casefile-blood/35 bg-black/22 px-3 py-1">
               MIDNIGHT INVESTIGATION FILE
             </p>
-            <h1 className="mt-5 text-balance text-4xl font-black leading-tight text-casefile-text sm:text-6xl">
+            <h1 className="mt-5 text-balance text-3xl font-black leading-tight text-casefile-text sm:text-5xl">
               수사 기록을 직접 조회해
               <br />
               사건의 답에 도달하세요.
@@ -82,14 +81,14 @@ export function CaseList() {
       </section>
 
       {loading ? (
-        <div className="mt-5 flex items-center gap-2 border border-casefile-line bg-black/35 p-4 text-sm text-casefile-muted">
+        <div className="readable-panel-quiet mt-5 flex items-center gap-2 p-4 text-sm text-casefile-muted">
           <Loader2 aria-hidden className="h-4 w-4 animate-spin text-casefile-paper" />
           사건 기록실을 확인하는 중입니다.
         </div>
       ) : null}
 
       {error ? (
-        <div className="mt-5 flex gap-3 border border-casefile-blood bg-casefile-deep/20 p-4 text-sm leading-6 text-red-100">
+        <div className="mt-5 flex gap-3 border border-casefile-blood/45 bg-casefile-deep/14 p-4 text-sm leading-6 text-red-100">
           <AlertTriangle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
           {error}
         </div>
@@ -100,7 +99,7 @@ export function CaseList() {
           title="사건 기록실"
           kicker="Open Case Archive"
           action={
-            <span className="border border-casefile-blood/50 bg-casefile-deep/20 px-3 py-1.5 text-xs font-black text-casefile-paper">
+            <span className="border border-casefile-blood/35 bg-casefile-deep/14 px-3 py-1.5 text-xs font-black text-casefile-paper">
               첫 제출만 랭킹에 기록됩니다
             </span>
           }
@@ -120,10 +119,10 @@ export function CaseList() {
             {steps.map((step, index) => (
               <article
                 key={step.title}
-                className="border border-casefile-line bg-black/26 p-4 transition hover:border-casefile-blood/70"
+                className="readable-panel-quiet p-4 transition hover:border-casefile-amber/60"
               >
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-casefile-blood/60 bg-casefile-deep/25 text-casefile-paper">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-casefile-blood/35 bg-casefile-deep/14 text-casefile-paper">
                     {step.icon}
                   </span>
                   <div>
@@ -137,7 +136,7 @@ export function CaseList() {
               </article>
             ))}
           </div>
-          <div className="mt-4 border border-casefile-blood/50 bg-casefile-deep/20 p-4 text-sm leading-6 text-casefile-paper">
+          <div className="readable-panel-quiet mt-4 p-4 text-sm leading-6 text-casefile-paper">
             기록관은 판단하지 않습니다. 유저가 직접 자료를 모으고 해석해야 하며, 같은 사건에서는
             첫 정답 제출만 순위에 반영됩니다.
           </div>
