@@ -1,5 +1,7 @@
 .next
 node_modules
+.idea/
+.tools/
 frontend/.next
 frontend/node_modules
 frontend/design
@@ -7,6 +9,11 @@ frontend/out
 backend/.gradle
 backend/build
 backend/*.log
+frontend/*.log
+*.trace
+backend/run-*.cmd
+backend/start-*.ps1
+frontend/run-*.cmd
 .env
 .env*.local
 .local-submissions.json
