@@ -5,14 +5,17 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
+  ChevronDown,
   ChevronLeft,
   Clock3,
   Database,
   FileSearch,
   FileText,
+  FolderOpen,
   Loader2,
   Search,
   Send,
+  ShieldQuestion,
   UserRoundSearch,
   X
 } from "lucide-react";
@@ -49,7 +52,7 @@ const answerFields: Array<{
   {
     key: "culpritText",
     label: "범인명",
-    placeholder: "예: 인물 이름",
+    placeholder: "예: 홍길동",
     help: "범인명은 정확히 입력해야 합니다.",
     maxLength: 100
   },
@@ -63,12 +66,13 @@ const answerFields: Array<{
 ];
 
 const recommendedQuestions = [
-  { label: "현장 조사", question: "C-17 좌석 주변 현장 자료 보여줘" },
-  { label: "피해자 정보", question: "피해자 기본 정보와 소지품 조사해줘" },
-  { label: "용의자 진술", question: "용의자 진술 목록 보여줘" },
-  { label: "출입 기록", question: "직원카드와 출입 기록 확인해줘" },
-  { label: "CCTV 기록", question: "21시 10분 전후 CCTV 기록 보여줘" },
-  { label: "알리바이 자료", question: "용의자 알리바이 자료 보여줘" }
+  { label: "현장", question: "C-17 좌석 주변 현장 자료 보여줘" },
+  { label: "피해자", question: "피해자 기본 정보와 소지품 조사해줘" },
+  { label: "진술", question: "용의자 진술 목록 보여줘" },
+  { label: "출입", question: "직원카드와 출입 기록 확인해줘" },
+  { label: "CCTV", question: "21시 10분 전후 CCTV 기록 보여줘" },
+  { label: "알리바이", question: "용의자 알리바이 자료 보여줘" },
+  { label: "대조", question: "박도윤 진술과 전원 기록 비교해줘" }
 ];
 
 type InvestigationLog = {
@@ -126,6 +130,55 @@ function getQuestionErrorMessage(caught: unknown) {
   return caught instanceof Error ? caught.message : "조사 요청을 처리하지 못했습니다.";
 }
 
+function questionState(remainingQuestions: number, questionLimit: number) {
+  if (remainingQuestions <= 0) {
+    return {
+      label: "질문 종료",
+      description: "확보한 자료를 바탕으로 정답을 제출하세요.",
+      tone: "border-casefile-blood/70 bg-casefile-deep/22 text-casefile-paper"
+    };
+  }
+
+  if (remainingQuestions <= 3) {
+    return {
+      label: "선별 필요",
+      description: "남은 질문이 적습니다. 자료 종류를 구체적으로 지정하세요.",
+      tone: "border-casefile-amber/70 bg-black/30 text-casefile-paper"
+    };
+  }
+
+  return {
+    label: "수사 가능",
+    description: `총 ${questionLimit}회 중 필요한 자료를 직접 조회할 수 있습니다.`,
+    tone: "border-casefile-line bg-black/28 text-casefile-muted"
+  };
+}
+
+function categoryTone(category: string) {
+  switch (category) {
+    case "CCTV":
+      return "border-sky-500/45 bg-sky-950/20 text-sky-100";
+    case "RECORD":
+      return "border-casefile-amber/45 bg-yellow-950/15 text-casefile-paper";
+    case "SUSPECT_STATEMENT":
+      return "border-violet-400/40 bg-violet-950/18 text-violet-100";
+    case "ALIBI":
+      return "border-emerald-400/40 bg-emerald-950/15 text-emerald-100";
+    case "COMPARISON":
+      return "border-casefile-blood/55 bg-casefile-deep/18 text-casefile-paper";
+    default:
+      return "border-casefile-line bg-casefile-panel/70 text-casefile-muted";
+  }
+}
+
+function isBlockedResponse(response: AskQuestionResponse) {
+  return (
+    !response.consumedQuestion &&
+    (response.questionType === "DIRECT_ANSWER_REQUEST" ||
+      response.questionType === "JUDGEMENT_REQUEST")
+  );
+}
+
 export function CaseDetailGame({ slug }: { slug: string }) {
   const [caseFile, setCaseFile] = useState<CaseDetail | null>(null);
   const [rankings, setRankings] = useState<RankingEntry[]>([]);
@@ -142,6 +195,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
     culpritText: "",
     motiveText: ""
   });
+  const [answerOpen, setAnswerOpen] = useState(false);
   const [submitResult, setSubmitResult] = useState<SubmitResponse | null>(null);
   const [confirmingSubmit, setConfirmingSubmit] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -183,6 +237,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
   const remainingQuestions = Math.max(0, questionLimit - usedQuestionCount);
   const questionLimitReached = Boolean(startedAt) && remainingQuestions <= 0;
   const allAnswered = answerFields.every((field) => answers[field.key].trim().length > 0);
+  const status = questionState(remainingQuestions, questionLimit);
 
   async function startCase() {
     const cleanName = cleanNickname(nickname);
@@ -274,6 +329,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
 
   function requestSubmitCase() {
     setError("");
+    setAnswerOpen(true);
 
     if (!startedAt) {
       setError("닉네임을 입력하고 수사를 시작해 주세요.");
@@ -354,7 +410,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
   const caseInfo = caseFile.caseInfo;
 
   return (
-    <MysteryShell>
+    <MysteryShell className="pb-20 lg:pb-8">
       <MysteryHeader rankingHref={`/cases/${slug}/ranking`} />
 
       <Link
@@ -367,14 +423,19 @@ export function CaseDetailGame({ slug }: { slug: string }) {
 
       <section className="panel-texture overflow-hidden border border-casefile-line shadow-evidence">
         <div className="evidence-tape h-1.5 w-full" />
-        <div className="p-5 sm:p-7">
-          <p className="text-[11px] font-black uppercase tracking-[0.28em] text-casefile-amber">
-            {getCaseCode(caseInfo.slug)}
-          </p>
-          <h1 className="mt-3 text-balance text-4xl font-black leading-tight text-casefile-text sm:text-6xl">
-            {caseInfo.title}
-          </h1>
-          <div className="mt-5 flex flex-wrap gap-2 text-sm font-bold text-casefile-muted">
+        <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-end">
+          <div>
+            <p className="text-[11px] font-black uppercase tracking-[0.28em] text-casefile-amber">
+              {getCaseCode(caseInfo.slug)}
+            </p>
+            <h1 className="mt-3 text-balance text-4xl font-black leading-tight text-casefile-text sm:text-6xl">
+              {caseInfo.title}
+            </h1>
+            <p className="mt-5 max-w-3xl text-base leading-8 text-casefile-muted">
+              {caseInfo.summary}
+            </p>
+          </div>
+          <div className="grid gap-2 text-sm font-bold text-casefile-muted sm:grid-cols-2 lg:grid-cols-1">
             <span className="border border-casefile-line bg-black/30 px-3 py-2">
               난이도 {caseInfo.difficulty}
             </span>
@@ -391,15 +452,112 @@ export function CaseDetailGame({ slug }: { slug: string }) {
         </div>
       </section>
 
-      <div className="mt-5">
-        <CaseImageCarousel images={caseFile.images} />
-      </div>
+      <section
+        id="investigation-desk"
+        className="mt-5 border border-casefile-blood/60 bg-casefile-panel/92 shadow-redglow"
+      >
+        <div className="grid gap-5 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-[0.26em] text-casefile-amber">
+                  Investigation Desk
+                </p>
+                <h2 className="mt-1 text-2xl font-black text-casefile-text">
+                  수사 기록관에게 질문하세요
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-casefile-muted">
+                  기록관은 판단하지 않습니다. 현장 자료, 진술, 기록만 확인할 수 있습니다.
+                </p>
+              </div>
+              <span className={clsx("border px-3 py-2 text-xs font-black", status.tone)}>
+                남은 질문 {remainingQuestions} / {questionLimit}
+              </span>
+            </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_390px]">
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <textarea
+                value={question}
+                onChange={(event) => setQuestion(event.target.value)}
+                onKeyDown={(event) => {
+                  if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+                    void askQuestion();
+                  }
+                }}
+                disabled={!startedAt || asking || questionLimitReached}
+                maxLength={200}
+                placeholder="예: 커피머신 기록 보여줘 / 김서윤 진술 알려줘 / 21시 10분 CCTV 확인해줘"
+                className="mystery-input min-h-[96px] flex-1 px-3 py-3 text-sm leading-6"
+              />
+              <MysteryButton
+                onClick={() => askQuestion()}
+                disabled={!startedAt || asking || questionLimitReached}
+                variant="secondary"
+                className="sm:w-32"
+              >
+                {asking ? (
+                  <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send aria-hidden className="h-4 w-4" />
+                )}
+                질문하기
+              </MysteryButton>
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {recommendedQuestions.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => setQuestion(item.question)}
+                  disabled={!startedAt || asking || questionLimitReached}
+                  className="mystery-focus border border-casefile-line bg-black/24 px-3 py-2 text-xs font-bold text-casefile-muted transition hover:border-casefile-blood hover:text-casefile-text disabled:opacity-45"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-3">
+            <label className="block text-sm font-bold text-casefile-text">
+              닉네임
+              <input
+                value={nickname}
+                onChange={(event) => setNickname(event.target.value)}
+                maxLength={12}
+                placeholder="2글자 이상"
+                className="mystery-input mt-2 w-full px-3 py-3"
+              />
+            </label>
+            <MysteryButton
+              onClick={startCase}
+              disabled={starting || !playerToken}
+              variant={startedAt ? "ghost" : "secondary"}
+              className="w-full"
+            >
+              {starting ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
+              {startedAt ? "수사 세션 갱신" : "수사 시작"}
+            </MysteryButton>
+            <div className="border border-casefile-line bg-black/20 p-3 text-xs leading-5 text-casefile-muted">
+              <p className="font-bold text-casefile-paper">{status.label}</p>
+              <p className="mt-1">{status.description}</p>
+              <p className="mt-2">진행 시간 {formatElapsed(elapsedMs)}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {error ? (
+        <div className="mt-5 flex gap-2 border border-casefile-blood bg-casefile-deep/22 p-3 text-sm leading-6 text-red-100">
+          <AlertTriangle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+          {error}
+        </div>
+      ) : null}
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="grid gap-5">
-          <EvidencePanel title="사건 개요" kicker="Case Summary">
-            <p className="text-base leading-8 text-casefile-muted">{caseInfo.summary}</p>
-          </EvidencePanel>
+          <CaseImageCarousel images={caseFile.images} />
 
           <EvidencePanel
             title="용의자 목록"
@@ -429,151 +587,106 @@ export function CaseDetailGame({ slug }: { slug: string }) {
           </EvidencePanel>
 
           <EvidencePanel
-            title="수사 기록관에게 질문하세요"
-            kicker="Investigation Desk"
+            title="수사 기록 로그"
+            kicker="Investigation Log"
             action={<Database aria-hidden className="h-7 w-7 text-casefile-blood" />}
           >
-            <div className="grid gap-4">
-              <div className="flex flex-col gap-3 border border-casefile-line bg-black/20 p-4">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-sm leading-6 text-casefile-muted">
-                    기록관은 판단하지 않습니다. 현장 자료, 진술, 기록만 확인할 수 있습니다.
+            <div className="grid gap-3">
+              {investigationLog.length === 0 ? (
+                <div className="flex min-h-[220px] flex-col items-center justify-center border border-casefile-line bg-black/18 px-5 py-8 text-center">
+                  <Search aria-hidden className="h-8 w-8 text-casefile-blood" />
+                  <p className="mt-3 text-sm font-bold text-casefile-text">아직 질문 기록이 없습니다.</p>
+                  <p className="mt-2 max-w-md text-xs leading-6 text-casefile-muted">
+                    먼저 수사를 시작하고 현장, 진술, 출입 기록, CCTV처럼 확인할 자료 종류를 질문하세요.
                   </p>
-                  <span className="shrink-0 border border-casefile-blood/60 bg-casefile-deep/24 px-3 py-2 text-sm font-black text-casefile-paper">
-                    남은 질문 {remainingQuestions} / {questionLimit}
-                  </span>
                 </div>
+              ) : (
+                investigationLog.map((entry) => {
+                  const blocked = isBlockedResponse(entry.response);
 
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <textarea
-                    value={question}
-                    onChange={(event) => setQuestion(event.target.value)}
-                    onKeyDown={(event) => {
-                      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-                        void askQuestion();
-                      }
-                    }}
-                    disabled={!startedAt || asking || questionLimitReached}
-                    maxLength={200}
-                    placeholder="예: 커피머신 기록 보여줘 / 김서윤 진술 알려줘 / 21시 10분 CCTV 확인해줘"
-                    className="mystery-input min-h-[94px] flex-1 px-3 py-3 text-sm leading-6"
-                  />
-                  <MysteryButton
-                    onClick={() => askQuestion()}
-                    disabled={!startedAt || asking || questionLimitReached}
-                    variant="secondary"
-                    className="sm:w-32"
-                  >
-                    {asking ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Send aria-hidden className="h-4 w-4" />}
-                    질문하기
-                  </MysteryButton>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {recommendedQuestions.map((item) => (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={() => setQuestion(item.question)}
-                      disabled={!startedAt || asking || questionLimitReached}
-                      className="mystery-focus border border-casefile-line bg-casefile-panel/70 px-3 py-2 text-xs font-bold text-casefile-muted transition hover:border-casefile-blood hover:text-casefile-text"
+                  return (
+                    <article
+                      key={entry.id}
+                      className={clsx(
+                        "border bg-casefile-panel/45 p-4",
+                        blocked ? "border-casefile-line" : "border-casefile-line"
+                      )}
                     >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-
-                {questionLimitReached ? (
-                  <p className="border border-casefile-line bg-casefile-panel/55 px-3 py-2 text-sm leading-6 text-casefile-muted">
-                    질문 기회를 모두 사용했습니다. 확보한 자료를 바탕으로 정답을 제출하세요.
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
-                <section className="border border-casefile-line bg-black/18">
-                  <div className="border-b border-casefile-line px-4 py-3">
-                    <p className="text-[11px] font-black uppercase tracking-[0.22em] text-casefile-amber">
-                      Investigation Log
-                    </p>
-                    <h3 className="mt-1 text-lg font-black text-casefile-text">수사 기록 로그</h3>
-                  </div>
-                  <div className="grid max-h-[560px] gap-3 overflow-y-auto p-3">
-                    {investigationLog.length === 0 ? (
-                      <div className="flex min-h-[180px] flex-col items-center justify-center px-4 py-6 text-center">
-                        <Search aria-hidden className="h-8 w-8 text-casefile-blood" />
-                        <p className="mt-3 text-sm font-bold text-casefile-text">아직 질문 기록이 없습니다.</p>
-                        <p className="mt-2 max-w-md text-xs leading-6 text-casefile-muted">
-                          질문을 입력하면 수사 기록관의 답변이 시간순 로그로 남습니다.
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs font-black uppercase tracking-[0.2em] text-casefile-amber">
+                          {blocked ? "기록관 안내" : entry.response.questionType}
                         </p>
-                      </div>
-                    ) : (
-                      investigationLog.map((entry) => {
-                        const blocked = !entry.response.consumedQuestion && entry.response.matchedItems.length === 0;
-
-                        return (
-                          <article
-                            key={entry.id}
-                            className={clsx(
-                              "border bg-casefile-panel/45 p-4",
-                              blocked ? "border-casefile-line" : "border-casefile-line"
-                            )}
-                          >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <p className="text-xs font-black uppercase tracking-[0.2em] text-casefile-amber">
-                                {entry.response.questionType}
-                              </p>
-                              <span className="text-xs font-bold text-casefile-muted">
-                                {entry.response.consumedQuestion ? "질문 차감" : "질문 미차감"}
-                              </span>
-                            </div>
-                            <p className="mt-3 border-l-2 border-casefile-blood bg-black/22 pl-3 text-sm leading-6 text-casefile-text">
-                              {entry.question}
-                            </p>
-                            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-casefile-muted">
-                              {entry.response.answer}
-                            </p>
-                          </article>
-                        );
-                      })
-                    )}
-                  </div>
-                </section>
-
-                <section className="border border-casefile-line bg-black/18">
-                  <div className="border-b border-casefile-line px-4 py-3">
-                    <p className="text-[11px] font-black uppercase tracking-[0.22em] text-casefile-amber">
-                      Acquired Files
-                    </p>
-                    <h3 className="mt-1 text-lg font-black text-casefile-text">확보한 자료 목록</h3>
-                  </div>
-                  <div className="flex min-h-[180px] flex-wrap content-start gap-2 p-3">
-                    {collectedItems.length > 0 ? (
-                      collectedItems.map((item) => (
-                        <span
-                          key={item.id}
-                          className="inline-flex items-center gap-2 border border-casefile-line bg-casefile-panel/70 px-3 py-2 text-xs font-bold text-casefile-muted"
-                        >
-                          <FileText aria-hidden className="h-3.5 w-3.5 text-casefile-blood" />
-                          {item.title}
+                        <span className="text-xs font-bold text-casefile-muted">
+                          {entry.response.consumedQuestion ? "질문 1회 사용" : "질문 수 유지"}
                         </span>
-                      ))
-                    ) : (
-                      <div className="flex w-full flex-col items-center justify-center py-8 text-center">
-                        <FileSearch aria-hidden className="h-7 w-7 text-casefile-blood" />
-                        <p className="mt-3 text-xs leading-6 text-casefile-muted">
-                          조회된 조사 자료가 여기에 누적됩니다.
-                        </p>
                       </div>
-                    )}
-                  </div>
-                </section>
-              </div>
+                      <p className="mt-3 border-l-2 border-casefile-blood bg-black/22 pl-3 text-sm leading-6 text-casefile-text">
+                        Q. {entry.question}
+                      </p>
+                      <p className="mt-3 whitespace-pre-line text-sm leading-7 text-casefile-muted">
+                        {entry.response.answer}
+                      </p>
+                      {entry.response.matchedItems.length > 0 ? (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {entry.response.matchedItems.map((item) => (
+                            <span
+                              key={item.id}
+                              className="inline-flex items-center gap-1.5 border border-casefile-line bg-black/24 px-2.5 py-1 text-[11px] font-bold text-casefile-paper"
+                            >
+                              <FileText aria-hidden className="h-3 w-3 text-casefile-blood" />
+                              {item.title}
+                            </span>
+                          ))}
+                        </div>
+                      ) : null}
+                    </article>
+                  );
+                })
+              )}
             </div>
           </EvidencePanel>
         </div>
 
         <aside className="grid gap-5 lg:sticky lg:top-5 lg:self-start">
+          <section className="border border-casefile-line bg-casefile-panel/88 shadow-evidence">
+            <div className="border-b border-casefile-line bg-black/24 px-4 py-3">
+              <p className="text-[11px] font-black uppercase tracking-[0.22em] text-casefile-amber">
+                Acquired Files
+              </p>
+              <h2 className="mt-1 text-xl font-black text-casefile-text">
+                확보한 자료 {collectedItems.length}건
+              </h2>
+            </div>
+            <div className="grid min-h-[180px] gap-2 p-3">
+              {collectedItems.length > 0 ? (
+                collectedItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className={clsx(
+                      "border px-3 py-2 text-xs font-bold",
+                      categoryTone(item.category)
+                    )}
+                  >
+                    <div className="flex items-center gap-2">
+                      <FolderOpen aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{item.title}</span>
+                    </div>
+                    <p className="mt-1 text-[10px] uppercase tracking-[0.16em] opacity-75">
+                      {item.category} / {item.target}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <div className="flex flex-col items-center justify-center py-8 text-center">
+                  <FileSearch aria-hidden className="h-7 w-7 text-casefile-blood" />
+                  <p className="mt-3 text-xs leading-6 text-casefile-muted">
+                    질문으로 조회한 조사 자료가 여기에 누적됩니다.
+                  </p>
+                </div>
+              )}
+            </div>
+          </section>
+
           <AnswerPanel>
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -588,28 +701,7 @@ export function CaseDetailGame({ slug }: { slug: string }) {
               </div>
             </div>
 
-            <label className="mt-5 block text-sm font-bold text-casefile-text">
-              닉네임
-              <input
-                value={nickname}
-                onChange={(event) => setNickname(event.target.value)}
-                maxLength={12}
-                placeholder="두 글자 이상"
-                className="mystery-input mt-2 w-full px-3 py-3"
-              />
-            </label>
-
-            <MysteryButton
-              onClick={startCase}
-              disabled={starting || !playerToken}
-              variant="secondary"
-              className="mt-3 w-full"
-            >
-              {starting ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
-              수사 시작
-            </MysteryButton>
-
-            <div className="mt-3 grid grid-cols-2 gap-2 text-xs font-bold text-casefile-muted">
+            <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-bold text-casefile-muted">
               <span className="border border-casefile-line bg-black/24 px-3 py-2">
                 질문 {usedQuestionCount}회
               </span>
@@ -618,41 +710,46 @@ export function CaseDetailGame({ slug }: { slug: string }) {
               </span>
             </div>
 
-            {startedAt ? (
-              <p className="mt-3 text-xs leading-5 text-casefile-muted">
-                랭킹은 시간, 질문 수, 힌트 수, 오답 수를 기준으로 정렬됩니다.
-              </p>
-            ) : null}
+            <button
+              type="button"
+              onClick={() => setAnswerOpen((current) => !current)}
+              className="mystery-focus mt-4 flex min-h-11 w-full items-center justify-between border border-casefile-line bg-black/24 px-3 py-3 text-left text-sm font-black text-casefile-paper transition hover:border-casefile-blood"
+            >
+              <span>{answerOpen ? "입력 폼 접기" : "정답 입력 열기"}</span>
+              <ChevronDown
+                aria-hidden
+                className={clsx("h-4 w-4 transition", answerOpen && "rotate-180")}
+              />
+            </button>
 
-            {error ? (
-              <div className="mt-4 flex gap-2 border border-casefile-blood bg-casefile-deep/28 p-3 text-sm leading-6 text-red-100">
-                <AlertTriangle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-                {error}
+            {answerOpen ? (
+              <div className="mt-4 grid gap-4">
+                {answerFields.map((field) => (
+                  <label key={field.key} className="block text-sm font-bold text-casefile-text">
+                    {field.label}
+                    <span className="mt-1 block text-xs font-medium leading-5 text-casefile-muted">
+                      {field.help}
+                    </span>
+                    <textarea
+                      value={answers[field.key]}
+                      onChange={(event) =>
+                        setAnswers((current) => ({
+                          ...current,
+                          [field.key]: event.target.value
+                        }))
+                      }
+                      maxLength={field.maxLength}
+                      placeholder={field.placeholder}
+                      className="mystery-input mt-2 min-h-[76px] w-full px-3 py-3 text-sm leading-6"
+                    />
+                  </label>
+                ))}
               </div>
-            ) : null}
-
-            <div className="mt-5 grid gap-4">
-              {answerFields.map((field) => (
-                <label key={field.key} className="block text-sm font-bold text-casefile-text">
-                  {field.label}
-                  <span className="mt-1 block text-xs font-medium leading-5 text-casefile-muted">
-                    {field.help}
-                  </span>
-                  <textarea
-                    value={answers[field.key]}
-                    onChange={(event) =>
-                      setAnswers((current) => ({
-                        ...current,
-                        [field.key]: event.target.value
-                      }))
-                    }
-                    maxLength={field.maxLength}
-                    placeholder={field.placeholder}
-                    className="mystery-input mt-2 min-h-[76px] w-full px-3 py-3 text-sm leading-6"
-                  />
-                </label>
-              ))}
-            </div>
+            ) : (
+              <div className="mt-4 border border-casefile-line bg-black/20 p-3 text-xs leading-5 text-casefile-muted">
+                초반에는 자료 확보에 집중하세요. 첫 제출만 랭킹에 반영됩니다.
+              </div>
+            )}
 
             <MysteryButton
               onClick={requestSubmitCase}
@@ -682,7 +779,8 @@ export function CaseDetailGame({ slug }: { slug: string }) {
                     <div className="min-w-0">
                       <p className="truncate font-black text-casefile-text">{entry.nickname}</p>
                       <p className="mt-1 text-xs text-casefile-muted">
-                        {formatClock(entry.elapsedSeconds)} / 질문 {entry.usedQuestionCount}회 / 힌트 {entry.usedHintCount}회
+                        {formatClock(entry.elapsedSeconds)} / 질문 {entry.usedQuestionCount}회 / 힌트{" "}
+                        {entry.usedHintCount}회
                       </p>
                     </div>
                   </div>
@@ -698,6 +796,27 @@ export function CaseDetailGame({ slug }: { slug: string }) {
             </div>
           </section>
         </aside>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-casefile-line bg-casefile-bg/95 px-3 py-3 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          <div className="min-w-0 text-xs">
+            <p className="font-black text-casefile-paper">남은 질문 {remainingQuestions} / {questionLimit}</p>
+            <p className="truncate text-casefile-muted">{startedAt ? status.label : "수사를 시작하세요"}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById("investigation-desk")
+                ?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }
+            className="mystery-focus inline-flex min-h-10 items-center gap-2 border border-casefile-blood/70 bg-casefile-deep/25 px-3 text-xs font-black text-casefile-paper"
+          >
+            <ShieldQuestion aria-hidden className="h-4 w-4" />
+            질문 영역
+          </button>
+        </div>
       </div>
 
       {submitResult ? (

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Archive, Eye, Loader2, TimerReset } from "lucide-react";
+import { AlertTriangle, Archive, Database, Loader2, TimerReset } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { api, type CaseListItem } from "@/src/lib/api";
 import {
@@ -34,17 +34,17 @@ export function CaseList() {
     () => [
       {
         title: "사건 확인",
-        description: "사건 이미지와 개요를 열람하고 기록의 빈틈을 찾습니다.",
+        description: "사건 개요와 용의자 목록을 확인하고 수사 방향을 정합니다.",
         icon: <Archive aria-hidden className="h-5 w-5" />
       },
       {
-        title: "단서 분석",
-        description: "용의자 진술과 공개 단서를 대조해 모순을 좁힙니다.",
-        icon: <Eye aria-hidden className="h-5 w-5" />
+        title: "기록 조회",
+        description: "수사 기록관에게 직접 질문해 진술, CCTV, 출입 기록을 확보합니다.",
+        icon: <Database aria-hidden className="h-5 w-5" />
       },
       {
         title: "정답 제출",
-        description: "범인, 방법, 동기, 결정적 증거를 선택해 순위에 도전합니다.",
+        description: "확보한 자료를 바탕으로 범인명과 범행 동기를 제출합니다.",
         icon: <TimerReset aria-hidden className="h-5 w-5" />
       }
     ],
@@ -63,13 +63,13 @@ export function CaseList() {
               MIDNIGHT INVESTIGATION FILE
             </p>
             <h1 className="mt-5 text-balance text-4xl font-black leading-tight text-casefile-text sm:text-6xl">
-              AI가 만든 미스터리 사건을
+              수사 기록을 직접 조회해
               <br />
-              가장 빨리 해결하세요.
+              사건의 답에 도달하세요.
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-8 text-casefile-muted sm:text-lg">
-              사건 이미지와 공개 단서를 분석하고, 범인 · 방법 · 동기 · 결정적 증거를
-              맞혀 랭킹에 오르세요.
+              사건 개요와 용의자만 먼저 공개됩니다. 필요한 자료는 기록관에게 질문해 확보하고,
+              범인명과 범행 동기를 추리해 랭킹에 도전하세요.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <MysteryButton href={firstCaseHref}>사건 시작하기</MysteryButton>
@@ -106,7 +106,7 @@ export function CaseList() {
           }
         >
           <p className="mb-4 text-sm leading-7 text-casefile-muted">
-            공개된 사건 파일을 열고, 가장 빠르게 진실에 도달하세요.
+            사건 파일을 열고 질문 조사형 수사를 시작하세요.
           </p>
           <div className="grid gap-4 md:grid-cols-2">
             {cases.map((caseFile) => (
@@ -138,8 +138,8 @@ export function CaseList() {
             ))}
           </div>
           <div className="mt-4 border border-casefile-blood/50 bg-casefile-deep/20 p-4 text-sm leading-6 text-casefile-paper">
-            닉네임만 입력하면 참여할 수 있습니다. 같은 사건에서는 같은 브라우저의 첫 정답
-            제출만 순위에 반영됩니다.
+            기록관은 판단하지 않습니다. 유저가 직접 자료를 모으고 해석해야 하며, 같은 사건에서는
+            첫 정답 제출만 순위에 반영됩니다.
           </div>
         </EvidencePanel>
       </div>
